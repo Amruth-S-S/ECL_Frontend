@@ -234,7 +234,7 @@ function AlertPanel() {
           </span>
           <h2 className="m-0 font-ol-display text-lg font-bold text-ol-warn">Unseen mail alert</h2>
         </div>
-        <label className="flex cursor-pointer select-none items-center gap-2.5 text-sm font-semibold text-ol-ink">
+        <label className="relative flex cursor-pointer select-none items-center gap-2.5 text-sm font-semibold text-ol-ink">
           <input
             type="checkbox"
             role="switch"
@@ -688,7 +688,10 @@ export default function OutlookSync({ embedded = false }: { embedded?: boolean }
     : "No emails saved yet. Click Sync, then Move to DB.";
 
   return (
-    <div className={`${olFontVars} overflow-x-clip bg-ol-page font-ol-sans text-ol-ink ${embedded ? "rounded-[20px] border border-ol-line" : "min-h-screen"}`}>
+    // `relative` is required: hidden sr-only elements inside (absolute) would
+    // otherwise be positioned against the whole page, escape the host page's
+    // scroll box and add an extra page-level scrollbar with blank space.
+    <div className={`${olFontVars} relative overflow-x-clip bg-ol-page font-ol-sans text-ol-ink ${embedded ? "rounded-[20px] border border-ol-line" : "min-h-screen"}`}>
       {/* ---------- Header + tab bar (sticky only on the standalone page) ---------- */}
       <header className={`border-b border-ol-line bg-ol-header ${embedded ? "rounded-t-[20px]" : "sticky top-0 z-30"}`}>
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
