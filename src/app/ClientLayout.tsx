@@ -6,6 +6,8 @@ import { useEffect, useRef } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n';
 import { LanguageProvider } from './context/LanguageContext';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 export default function ClientLayout({
   children,
@@ -96,6 +98,23 @@ export default function ClientLayout({
           )}
           <div className="w-full overflow-auto">{children}</div>
         </div>
+        {/* Toasts for every page that has the sidebar (moved out of Sidebar).
+            Rendered at the root with a very high z-index so they appear above
+            full-screen views and modals (e.g. the prompt result screen). */}
+        {!isLoginPage && !isConsultantPage && !isCXOPage && (
+          <ToastContainer
+            position="bottom-center"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable={false}
+            pauseOnHover
+            style={{ zIndex: 100000 }}
+          />
+        )}
       </LanguageProvider>
     </I18nextProvider>
   );

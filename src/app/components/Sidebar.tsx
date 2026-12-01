@@ -26,7 +26,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import './Toast.css';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 // ─── Interfaces ────────────────────────────────────────────────────────────────
@@ -1066,7 +1066,9 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
           transition: isMobile ? 'left 0.3s ease-in-out' : 'width 0.3s',
         }}
       >
-        <ToastContainer position="bottom-center" autoClose={3000} hideProgressBar={false} newestOnTop closeOnClick rtl={false} pauseOnFocusLoss draggable={false} pauseOnHover className="z-50" />
+        {/* ToastContainer moved to ClientLayout: inside the sidebar (z-50 /
+            mobile z-45) toasts were hidden behind full-screen overlays such as
+            the prompt result view, so send/success/error messages never showed. */}
 
         {/* ── Header ────────────────────────────────────────────────────────── */}
         <div className="relative bg-white border-b border-blue-500/50 shadow-md">
