@@ -66,8 +66,8 @@ interface CurrencySettingsProps {
 
 // ─────────────────────────── COMPONENT ───────────────────────────
 export default function CurrencySettings(props: CurrencySettingsProps = {}) {
-  const API_BASE = process.env.NEXT_PUBLIC_GBUSINESS_API_URL || "https://gbus-ger-demo-35486280762.us-central1.run.app";
-  const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "Mnnshh@&!UyqrtvTTXCTvbjjj>ISecuredFCAhyqbjxeg*&@$!7676191005HbghbbwswswIUbwqvQCG1065";
+  const API_BASE = process.env.NEXT_PUBLIC_GBUSINESS_API_URL || "https://pyvast-llm-backend-35486280762.us-central1.run.app";
+  const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "gfwtftpyvast@&!UyqrtvTTXCTvbjjj>scyebbbecehchie*&@$!jchhesss@81727";
 
   const getHeaders = (json = false) => {
     const h: Record<string, string> = { "X-API-Key": API_KEY };

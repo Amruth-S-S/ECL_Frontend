@@ -179,8 +179,8 @@ const ExcelTableComponent = ({ boardId, onSwitchToCurrency }: ExcelTableComponen
     onCancel: () => {},
   });
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
-  const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "";
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://pyvast-llm-backend-35486280762.us-central1.run.app";
+  const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "gfwtftpyvast@&!UyqrtvTTXCTvbjjj>scyebbbecehchie*&@$!jchhesss@81727";
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -1033,7 +1033,9 @@ const ExcelTableComponent = ({ boardId, onSwitchToCurrency }: ExcelTableComponen
             Create switches to order-last so the visual order matches the
             original desktop layout (Currency, Upload, Refresh, Create). */}
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 min-w-0">
+          {/* sm:mr-auto pushes the title left and keeps the button group
+              and Create together on the right (no gap between them). */}
+          <div className="flex items-center gap-3 min-w-0 sm:mr-auto">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
               <Database className="w-5 h-5 text-blue-600" />
             </div>

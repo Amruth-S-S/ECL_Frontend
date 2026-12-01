@@ -54,6 +54,9 @@ import dynamic from "next/dynamic";
 const ReportComponent = dynamic(() => import("../components/ReportComponent"), { ssr: false });
 const LiveData = dynamic(() => import("../components/LiveData"), { ssr: false });
 const LiveDataModal = dynamic(() => import("../components/LiveData").then((m) => m.LiveDataModal), { ssr: false });
+// Outlook → PostgreSQL mail extraction (src/app/outlook), shown in the "Mail Extraction" tab
+const OutlookSync = dynamic(() => import("../outlook/OutlookSync"), { ssr: false });
+import { Mail } from "lucide-react";
 
 // Draws the value on top of each bar/point, and the share (%) inside each
 // pie slice — chartjs-plugin-datalabels isn't a dependency here, so this is
@@ -4899,7 +4902,7 @@ const SpeechRecognition =
 
               {/* Board breadcrumb */}
               {(mainBoardDisplayName || boardDisplayName) && (
-                <div className="flex items-center gap-1.5 px-2 pt-1.5 pb-1 mb-1 border-b border-gray-100 text-xs">
+                <div className="flex items-center gap-1.5 px-2 pt-1.5 pb-2 mb-3 border-b border-gray-100 text-xs">
                   <span className="font-semibold text-gray-700 truncate max-w-[160px]" title={mainBoardDisplayName}>{mainBoardDisplayName}</span>
                   {mainBoardDisplayName && boardDisplayName && <span className="text-gray-400 flex-shrink-0">›</span>}
                   <span className="font-semibold text-blue-600 truncate max-w-[160px]" title={boardDisplayName}>{boardDisplayName}</span>
@@ -4922,7 +4925,8 @@ const SpeechRecognition =
                   { key: "repository",    label: t("tabs.promptsRepository"), icon: FolderOpen },
                   { key: "master",        label: t("tabs.masterData"), icon: Layers },
                   { key: "parameter",     label: "Manage Filter", icon: Filter },
-                  { key: "report",        label: t("tabs.reports"), icon: BarChart3 },
+                  { key: "mail",          label: "Mail Extraction", icon: Mail },
+                  // { key: "report",        label: t("tabs.reports"), icon: BarChart3 },
                 ];
                 return (
                   <div className="flex items-center gap-1.5">
@@ -4932,11 +4936,16 @@ const SpeechRecognition =
                         last tab and the Live Data button; without it the
                         pill hugs its own content and Live Data sits right
                         next to it. */}
-                    <div className="hidden md:flex gap-3 items-center overflow-x-auto min-w-0 pb-2">
+                    {/* flex-1 on the row + on each tab: tabs share the full
+                        width equally, so removing/adding a tab re-flows
+                        automatically with no empty gap on the right. Tabs
+                        never shrink below their text (nowrap), so if too
+                        many are added the row scrolls instead of squashing. */}
+                    <div className="hidden md:flex flex-1 gap-2 items-center overflow-x-auto min-w-0 pb-1.5">
                       {TAB_ITEMS.map((tab) => (
                         <button
                           key={tab.key}
-                          className={`flex-shrink-0 flex items-center gap-1.5 px-4 py-1.5 rounded-full font-medium transition-all duration-200 text-xs whitespace-nowrap ${activeTab === tab.key
+                          className={`flex-1 justify-center flex items-center gap-1.5 px-3 py-1.5 rounded-full font-medium transition-all duration-200 text-[13px] whitespace-nowrap ${activeTab === tab.key
                             ? "bg-blue-600 text-white shadow-sm"
                             : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                             }`}
@@ -4947,8 +4956,9 @@ const SpeechRecognition =
                         </button>
                       ))}
                       {/* Live Data lives inside this same pill bar now,
-                          instead of its own separate box next to it. */}
-                      <LiveData />
+                          instead of its own separate box next to it.
+                          Hidden for now — uncomment to bring it back. */}
+                      {/* <LiveData /> */}
                     </div>
 
                     {/* Mobile: dropdown */}
@@ -4994,8 +5004,9 @@ const SpeechRecognition =
                             {/* Live Data opens its own modal instead of
                                 switching activeTab, but lives in this same
                                 dropdown list on mobile instead of sitting
-                                next to it as a separate button. */}
-                            <button
+                                next to it as a separate button.
+                                Hidden for now — uncomment to bring it back. */}
+                            {/* <button
                               className="w-full text-left px-3 py-2 rounded-md transition-colors text-xs text-gray-700 hover:bg-gray-100 border-t border-gray-100 mt-0.5 pt-2.5"
                               onClick={() => {
                                 setIsMobileMenuOpen(false);
@@ -5003,7 +5014,7 @@ const SpeechRecognition =
                               }}
                             >
                               Live Data
-                            </button>
+                            </button> */}
                           </div>
                         </div>
                       )}
@@ -8613,6 +8624,12 @@ const SpeechRecognition =
 
         {activeTab === "report" && (
           <ReportComponent />
+        )}
+
+        {activeTab === "mail" && (
+          <div className="p-4">
+            <OutlookSync embedded />
+          </div>
         )}
 
     </div >
