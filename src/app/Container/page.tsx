@@ -56,6 +56,8 @@ const LiveData = dynamic(() => import("../components/LiveData"), { ssr: false })
 const LiveDataModal = dynamic(() => import("../components/LiveData").then((m) => m.LiveDataModal), { ssr: false });
 // Outlook → PostgreSQL mail extraction (src/app/outlook), shown in the "Mail Extraction" tab
 const OutlookSync = dynamic(() => import("../outlook/OutlookSync"), { ssr: false });
+import RowDetailModal from "../components/RowDetailModal";
+import FitHeightBox from "../components/FitHeightBox";
 import { Mail } from "lucide-react";
 
 // Draws the value on top of each bar/point, and the share (%) inside each
@@ -485,6 +487,10 @@ export default function Page() {
   const [, setLoadingPromptPlay] = useState<string | null>(null);
   const [loadingPromptsRepository,] = useState(false);
   const [activeTab, setActiveTab] = useState("prompts"); // State to manage active tab
+  // Board id the starting tab was last auto-chosen for (see fetchPrompts).
+  const autoTabBoardRef = useRef<string | null>(null);
+  // Result-table row opened in the detail popup (full email / all columns).
+  const [detailRow, setDetailRow] = useState<unknown[] | null>(null);
   const [returnTab, setReturnTab] = useState("prompts"); // Tab to return to when closing result modal
   // Master Data tab has two sub-views: the table view and Currency Settings
   const [masterDataView, setMasterDataView] = useState<"table" | "currency">("table");
@@ -3699,6 +3705,16 @@ const SpeechRecognition =
 
         setPrompts(data);
 
+        // Pick the starting tab once per board opened: a new board with no
+        // prompts yet starts on Master Data (set that up first); a board that
+        // already has prompts starts on Manage Prompts. Only on the first load
+        // for this board — later refetches (after add/edit/delete) never move
+        // the user off the tab they're on.
+        if (autoTabBoardRef.current !== boardId) {
+          autoTabBoardRef.current = boardId;
+          setActiveTab(data.length > 0 ? "prompts" : "master");
+        }
+
         // Reload generatedPromptIds right here so G1 labels always show
         // even after login/logout or CXO navigation
         try {
@@ -4919,11 +4935,12 @@ const SpeechRecognition =
                   three, so that can't happen again. */}
               {(() => {
                 const TAB_ITEMS = [
+                  // Master Data first: a new board starts here (see fetchPrompts).
+                  { key: "master",        label: t("tabs.masterData"), icon: Layers },
                   { key: "tables",        label: t("tabs.manageTables"), icon: Table2 },
                   { key: "documentation", label: t("tabs.aiDocumentation"), icon: FileText },
                   { key: "prompts",       label: t("tabs.managePrompts"), icon: MessageSquare },
                   { key: "repository",    label: t("tabs.promptsRepository"), icon: FolderOpen },
-                  { key: "master",        label: t("tabs.masterData"), icon: Layers },
                   { key: "parameter",     label: "Manage Filter", icon: Filter },
                   { key: "mail",          label: "Mail Extraction", icon: Mail },
                   // { key: "report",        label: t("tabs.reports"), icon: BarChart3 },
@@ -5829,7 +5846,7 @@ const SpeechRecognition =
                      {resultTab === 'table' && (
                         <div className="table-tab">
                           {runResult?.table && runResult.table.columns?.length > 0 ? (
-                            <div className="max-h-[520px] overflow-auto border border-gray-200 rounded-xl" style={{scrollbarWidth:'auto', scrollbarColor:'#93c5fd #f1f1f1'}}>
+                            <FitHeightBox className="border border-gray-200 rounded-xl" style={{scrollbarWidth:'auto', scrollbarColor:'#93c5fd #f1f1f1'}}>
                               <table style={{ tableLayout: 'fixed', borderCollapse: 'collapse', width: 'max-content', minWidth: '100%' }}>
                                 <thead className="bg-gray-50 sticky top-0 z-10">
                                   <tr>
@@ -5860,7 +5877,16 @@ const SpeechRecognition =
                                 <tbody>
                                   {sortedTableData.length > 0 ? (
                                     sortedTableData.map((row, rowIdx) => (
-                                      <tr key={rowIdx} className={rowIdx % 2 === 0 ? 'bg-white hover:bg-blue-50' : 'bg-gray-50 hover:bg-blue-50'}>
+                                      <tr
+                                        key={rowIdx}
+                                        title="Click to open"
+                                        onClick={() => {
+                                          // Don't open when the user was just selecting text to copy
+                                          if (window.getSelection()?.toString()) return;
+                                          setDetailRow(row);
+                                        }}
+                                        className={`cursor-pointer ${rowIdx % 2 === 0 ? 'bg-white hover:bg-blue-50' : 'bg-gray-50 hover:bg-blue-50'}`}
+                                      >
                                         {row.map((cell, cellIdx) => (
                                           <td key={cellIdx} style={{ width: colWidths[cellIdx] || 200, maxWidth: colWidths[cellIdx] || 200, overflow: 'hidden', textOverflow: 'ellipsis', boxSizing: 'border-box', whiteSpace: 'nowrap' }} className="px-3 py-3 border-b border-gray-100 text-sm text-gray-700">
                                             {cell}
@@ -5875,7 +5901,7 @@ const SpeechRecognition =
                                   )}
                                 </tbody>
                               </table>
-                            </div>
+                            </FitHeightBox>
                           ) : (
                             <div className="flex flex-col items-center justify-center py-16 text-black-500">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mb-3 text-black-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -7728,7 +7754,7 @@ const SpeechRecognition =
                  {resultTab === 'table' && (
                         <div className="table-tab">
                           {runResult?.table && runResult.table.columns?.length > 0 ? (
-                            <div className="overflow-auto max-h-96 border border-gray-200 rounded-xl" style={{scrollbarWidth:'auto', scrollbarColor:'#93c5fd #f1f1f1'}}>
+                            <FitHeightBox className="border border-gray-200 rounded-xl" style={{scrollbarWidth:'auto', scrollbarColor:'#93c5fd #f1f1f1'}}>
                               <table style={{ tableLayout: 'fixed', borderCollapse: 'collapse', width: 'max-content', minWidth: '100%' }}>
                                 <thead className="bg-gray-50 sticky top-0 z-10">
                                   <tr>
@@ -7759,7 +7785,16 @@ const SpeechRecognition =
                                 <tbody>
                                   {sortedTableData.length > 0 ? (
                                     sortedTableData.map((row, rowIdx) => (
-                                      <tr key={rowIdx} className={rowIdx % 2 === 0 ? 'bg-white hover:bg-blue-50' : 'bg-gray-50 hover:bg-blue-50'}>
+                                      <tr
+                                        key={rowIdx}
+                                        title="Click to open"
+                                        onClick={() => {
+                                          // Don't open when the user was just selecting text to copy
+                                          if (window.getSelection()?.toString()) return;
+                                          setDetailRow(row);
+                                        }}
+                                        className={`cursor-pointer ${rowIdx % 2 === 0 ? 'bg-white hover:bg-blue-50' : 'bg-gray-50 hover:bg-blue-50'}`}
+                                      >
                                         {row.map((cell, cellIdx) => (
                                           <td key={cellIdx} style={{ width: colWidths[cellIdx] || 200, maxWidth: colWidths[cellIdx] || 200, overflow: 'hidden', textOverflow: 'ellipsis', boxSizing: 'border-box', whiteSpace: 'nowrap' }} className="px-3 py-3 border-b border-gray-100 text-sm text-gray-700">
                                             {cell}
@@ -7774,7 +7809,7 @@ const SpeechRecognition =
                                   )}
                                 </tbody>
                               </table>
-                            </div>
+                            </FitHeightBox>
                           ) : (
                             <div className="flex flex-col items-center justify-center py-16 text-black-500">
                               <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mb-3 text-black-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -8630,6 +8665,15 @@ const SpeechRecognition =
           <div className="p-4">
             <OutlookSync embedded />
           </div>
+        )}
+
+        {/* Result-table row popup (z-[10000]: above the full-screen result view) */}
+        {detailRow && runResult?.table?.columns && (
+          <RowDetailModal
+            columns={runResult.table.columns}
+            row={detailRow}
+            onClose={() => setDetailRow(null)}
+          />
         )}
 
     </div >
