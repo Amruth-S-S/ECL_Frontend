@@ -1230,12 +1230,12 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
                                   boardsForMb.map(board => (
                                     <div
                                       key={board.id}
-                                      className="flex items-center justify-between p-2 rounded-md hover:bg-blue-700/20 cursor-pointer group transition-all duration-200"
+                                      className="flex items-center justify-between pr-2 rounded-md hover:bg-blue-700/20 cursor-pointer group transition-all duration-200"
                                     >
                                       <Link
                                         href={{ pathname: '/DemoContainer', query: { board_id: board.id, main_board_id: mb.id } }}
                                         onClick={closeMobileMenu}
-                                        className="flex-1 text-black text-xs font-medium truncate"
+                                        className="flex-1 min-w-0 self-stretch py-2 pl-2 text-black text-xs font-medium truncate"
                                       >
                                         {board.name}
                                       </Link>
@@ -1317,13 +1317,14 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
                           return (
                             <div
                               key={boardId}
-                              className={`flex items-center justify-between p-2 rounded-md cursor-pointer transition-all duration-200 group ${activeBoardId === boardId ? 'bg-blue-200 shadow-sm' : 'hover:bg-blue-100'}`}
+                              className={`flex items-center justify-between pr-2 rounded-md cursor-pointer transition-all duration-200 group ${activeBoardId === boardId ? 'bg-blue-200 shadow-sm' : 'hover:bg-blue-100'}`}
                               onClick={() => handleBoardClick(boardId)}
                             >
+                              {/* Link fills the whole row so clicking anywhere (not just the text) opens the board */}
                               <Link
                                 href={{ pathname: '/Container', query: { main_board_id: item.main_board_id, board_id: boardId } }}
                                 onClick={closeMobileMenu}
-                                className={`flex-1 text-xs truncate ${activeBoardId === boardId ? 'font-bold text-gray-900' : 'font-medium text-gray-700'}`}
+                                className={`flex-1 min-w-0 self-stretch py-2 pl-2 text-xs truncate ${activeBoardId === boardId ? 'font-bold text-gray-900' : 'font-medium text-gray-700'}`}
                               >
                                 {searchQuery
                                   ? <span dangerouslySetInnerHTML={{ __html: highlight(board.name, searchQuery) }} />

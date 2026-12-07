@@ -25,6 +25,7 @@ interface FieldData {
   fieldValue: string;
   originalFieldName?: string;
   source?: string;
+  valueIsArray?: boolean; // backend stored field_value as a list
 }
 
 interface TableData {
@@ -300,6 +301,7 @@ const ExcelTableComponent = ({ boardId, onSwitchToCurrency }: ExcelTableComponen
                 : f.field_value || "",
             originalFieldName: f.field_name || "",
             source: f.source || "manual",
+            valueIsArray: Array.isArray(f.field_value),
           })),
         }));
         // Reset to page 1 when fields are refreshed
@@ -569,16 +571,28 @@ const ExcelTableComponent = ({ boardId, onSwitchToCurrency }: ExcelTableComponen
     }
     setSavingField(true);
     try {
-      if (field.originalFieldName && field.originalFieldName !== "") {
+      const readError = async (res: Response) => {
+        const err = await res.json().catch(() => ({}));
+        return typeof err.detail === "string"
+          ? err.detail
+          : err.detail?.[0]?.msg || `HTTP ${res.status}`;
+      };
+      // Value as the API expects it: a list if it was stored as one, else text
+      const rawValue = field.fieldValue.trim();
+      const fieldValue: string | string[] | null = !rawValue
+        ? null
+        : field.valueIsArray
+          ? rawValue.split(",").map((v) => v.trim()).filter(Boolean)
+          : rawValue;
+      const length = parseInt(field.fieldLength) || null;
+      const renamed =
+        !!field.originalFieldName &&
+        field.fieldName.trim() !== field.originalFieldName;
+
+      if (field.originalFieldName && !renamed) {
         // UPDATE — PUT /api/master-data/{id}/fields/{field_name}
-        const body = {
-          new_field_name: field.fieldName,
-          new_field_description: field.fieldDescription,
-          new_field_datatype: field.fieldType,
-          new_field_value: field.fieldValue,
-          new_field_length: parseInt(field.fieldLength) || 0,
-          new_is_required: false,
-        };
+        // Body = UpdateFieldRequest: field_description, field_datatype,
+        // field_value (text or list), field_length, is_required
         const res = await fetch(
           `${API_BASE_URL}/api/master-data/${tableId}/fields/${encodeURIComponent(field.originalFieldName)}`,
           {
@@ -587,10 +601,48 @@ const ExcelTableComponent = ({ boardId, onSwitchToCurrency }: ExcelTableComponen
               "Content-Type": "application/json",
               "X-API-Key": API_KEY,
             },
-            body: JSON.stringify(body),
+            body: JSON.stringify({
+              field_description: field.fieldDescription,
+              field_datatype: field.fieldType,
+              field_value: fieldValue,
+              field_length: length,
+              is_required: false,
+            }),
           },
         );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(await readError(res));
+        showToast("Field updated!", "success");
+      } else if (renamed) {
+        // The API can't rename a field: create it under the new name,
+        // then remove the old one.
+        const createRes = await fetch(
+          `${API_BASE_URL}/api/master-data/${tableId}/fields`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-API-Key": API_KEY,
+            },
+            body: JSON.stringify({
+              fields: [
+                {
+                  field_name: field.fieldName.trim(),
+                  field_description: field.fieldDescription,
+                  field_datatype: field.fieldType,
+                  field_value: fieldValue,
+                  field_length: length,
+                  is_required: false,
+                },
+              ],
+            }),
+          },
+        );
+        if (!createRes.ok) throw new Error(await readError(createRes));
+        const delRes = await fetch(
+          `${API_BASE_URL}/api/master-data/${tableId}/fields/${encodeURIComponent(field.originalFieldName!)}`,
+          { method: "DELETE", headers: { "X-API-Key": API_KEY } },
+        );
+        if (!delRes.ok) throw new Error(await readError(delRes));
         showToast("Field updated!", "success");
       } else {
         // ✅ API requires fields wrapped in a "fields" array

@@ -702,7 +702,7 @@ export default function OutlookSync({ embedded = false }: { embedded?: boolean }
               </span>
               <div className="min-w-0">
                 <h1 className="m-0 truncate font-ol-display text-lg font-bold leading-tight text-ol-navy sm:text-[22px]">
-                  Outlook <span className="text-ol-primary">→</span> PostgreSQL Sync
+                  Outlook 
                 </h1>
                 <p className="m-0 truncate text-xs text-ol-muted sm:text-sm">Pull employee Outlook mail into PostgreSQL, review it and get alerts for unseen mail.</p>
               </div>
