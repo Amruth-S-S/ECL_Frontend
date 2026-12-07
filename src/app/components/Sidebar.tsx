@@ -29,6 +29,9 @@ import './Toast.css';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
+// "Demo Reference" section in the sidebar — hidden for now; set to true to show it again.
+const SHOW_DEMO_REFERENCE = false;
+
 // ─── Interfaces ────────────────────────────────────────────────────────────────
 interface Board {
   name: string;
@@ -1167,8 +1170,8 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
               )}
             </div> */}
 
-            {/* Demo Reference dropdown */}
-            {(!searchQuery.trim() || "demo reference".includes(searchQuery.toLowerCase())) && (
+            {/* Demo Reference dropdown — hidden via SHOW_DEMO_REFERENCE at the top of this file */}
+            {SHOW_DEMO_REFERENCE && (!searchQuery.trim() || "demo reference".includes(searchQuery.toLowerCase())) && (
               <div className="space-y-0.5 mb-4">
                 <div
                   className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-all duration-200 group ${isDemoRefOpen ? 'bg-blue-700/60 shadow-md border border-blue-500/30' : 'hover:bg-blue-700/30'}`}
