@@ -29,6 +29,10 @@ import { Menu, X, Settings, BarChart2, FileText, PieChart, TrendingUp, Database,
 import KPIDashboard from '../Dashboard/page';
 import dynamic from 'next/dynamic';
 
+// Hidden for now in the CXO panel (sidebar + home tiles); set to true to show again.
+const SHOW_LIVE_DATA = false;
+const SHOW_DEMO_REFERENCE = false;
+
 const LiveDataModal = dynamic(
   () => import('../components/LiveData').then(mod => ({ default: mod.LiveDataModal })),
   { ssr: false }
@@ -1257,13 +1261,13 @@ export default function CXO() {
             };
 
             // compute visible items based on search
-            const liveDataVisible = !q || 'live data'.includes(q);
+            const liveDataVisible = SHOW_LIVE_DATA && (!q || 'live data'.includes(q));
             const demoMbFiltered = demoMainBoards.filter(mb => {
               if (!q) return true;
               if (mb.name.toLowerCase().includes(q)) return true;
               return demoBoards.some(b => b.main_board_id === mb.id && b.name.toLowerCase().includes(q));
             });
-            const demoSectionVisible = !q || 'demo reference'.includes(q) || demoMbFiltered.length > 0;
+            const demoSectionVisible = SHOW_DEMO_REFERENCE && (!q || 'demo reference'.includes(q) || demoMbFiltered.length > 0);
             const navFiltered = navItems.filter(item => {
               if (!q) return true;
               if (item.name.toLowerCase().includes(q)) return true;
@@ -1593,7 +1597,7 @@ export default function CXO() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 pb-3">
 
                   {/* Live Data */}
-                  <button
+                  {SHOW_LIVE_DATA && <button
                     onClick={() => setCxoView("livedata")}
                     className="group bg-white border border-gray-200 rounded-xl p-6 flex flex-col items-center gap-3 shadow-sm hover:shadow-xl hover:scale-[1.03] hover:border-blue-400 transition-all duration-200 w-full"
                   >
@@ -1605,10 +1609,10 @@ export default function CXO() {
                     <span className="text-xs font-bold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity -mt-1">
                       Open board →
                     </span>
-                  </button>
+                  </button>}
 
                   {/* Demo Reference tiles */}
-                  {isDemoLoading ? (
+                  {!SHOW_DEMO_REFERENCE ? null : isDemoLoading ? (
                     <div className="text-xs text-gray-400 flex items-center">Loading...</div>
                   ) : (
                     demoMainBoards.map((mb, idx) => {
