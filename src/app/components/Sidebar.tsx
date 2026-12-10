@@ -208,6 +208,24 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
   const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
   const [, setMainBoardId] = useState(null);
 
+  // Highlight (and expand) whichever board the URL is showing, so the sidebar
+  // stays in sync after a refresh or when a page navigates to a board itself.
+  useEffect(() => {
+    if (typeof window === 'undefined' || pathname !== '/Container') return;
+    const params = new URLSearchParams(window.location.search);
+    const boardId = params.get('board_id');
+    const mainBoardId = params.get('main_board_id');
+    if (boardId) setActiveBoardId(boardId);
+    if (mainBoardId) setActiveMainBoard(mainBoardId);
+  }, [pathname]);
+
+  // Open a board: highlight it in the sidebar, expand its main board, navigate.
+  const openBoard = (mainBoardId: string | number, boardId: string | number) => {
+    setActiveMainBoard(String(mainBoardId));
+    setActiveBoardId(String(boardId));
+    router.push(`/Container?main_board_id=${mainBoardId}&board_id=${boardId}`);
+  };
+
   // ── Global Loading State ──────────────────────────────────────────────────────
   const [globalLoading, setGlobalLoading] = useState(false);
   const [globalLoadingMessage, setGlobalLoadingMessage] = useState("Loading...");
@@ -803,7 +821,7 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
         if (typeof window !== 'undefined') localStorage.setItem(`csvEnabled_${editingBoardId}`, String(csvUploadEnabled));
         toast.success("Board updated successfully!");
         closeModal();
-        router.push(`/Container?main_board_id=${selectedBoard?.mainBoardId}&board_id=${editingBoardId}`);
+        openBoard(selectedBoard!.mainBoardId, editingBoardId!);
         mutateNavItems();
       } else {
         const response = await fetch(`${API_BASE_URL}/main-boards/boards/?user_id=${userId}`, {
@@ -821,7 +839,7 @@ const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassw
         if (typeof window !== 'undefined') localStorage.setItem(`csvEnabled_${newBoard.id}`, String(csvUploadEnabled));
         toast.success("Board created successfully!");
         closeModal();
-        router.push(`/Container?main_board_id=${selectedBoard!.mainBoardId}&board_id=${newBoard.id}`);
+        openBoard(selectedBoard!.mainBoardId, newBoard?.id ?? newBoard?.data?.id);
         mutateNavItems();
       }
     } catch { toast.error("An unexpected error occurred"); }

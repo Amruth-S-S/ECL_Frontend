@@ -6846,15 +6846,12 @@ const SpeechRecognition =
                       <p className="text-center text-gray-500 text-sm py-8">No tables found in this database.</p>
                     ) : (
                       <div className="overflow-x-auto">
-                        <table className="min-w-[520px] w-full divide-y divide-gray-200 text-xs">
+                        <table className="w-full divide-y divide-gray-200 text-xs">
                           <thead className="bg-blue-500">
                             <tr>
                               <th className="px-3 py-2 text-left text-xs font-bold text-white uppercase">#</th>
                               <th className="px-3 py-2 text-left text-xs font-bold text-white uppercase">Table Name</th>
-                              <th className="px-3 py-2 text-left text-xs font-bold text-white uppercase">Rows</th>
-                              <th className="px-3 py-2 text-left text-xs font-bold text-white uppercase hidden sm:table-cell">Cols</th>
                               <th className="px-3 py-2 text-left text-xs font-bold text-white uppercase hidden sm:table-cell">Size</th>
-                              <th className="px-3 py-2 text-left text-xs font-bold text-white uppercase hidden sm:table-cell">Created</th>
                               <th className="px-3 py-2 text-center text-xs font-bold text-white uppercase">Action</th>
                             </tr>
                           </thead>
@@ -6862,13 +6859,8 @@ const SpeechRecognition =
                             {pgTables.map((table, index) => (
                               <tr key={table.table_name} className="hover:bg-blue-50 transition-colors">
                                 <td className="px-3 py-2 text-gray-400">{index + 1}</td>
-                                <td className="px-3 py-2 font-medium text-gray-800 max-w-[120px] truncate">{table.table_name}</td>
-                                <td className="px-3 py-2 text-gray-600">{table.row_count.toLocaleString()}</td>
-                                <td className="px-3 py-2 text-gray-600 hidden sm:table-cell">{table.column_count}</td>
+                                <td className="px-3 py-2 font-medium text-gray-800 max-w-[260px] truncate">{table.table_name}</td>
                                 <td className="px-3 py-2 text-gray-600 hidden sm:table-cell">{table.size}</td>
-                                <td className="px-3 py-2 text-gray-600 hidden sm:table-cell">
-                                  {table.created_at ? new Date(table.created_at).toLocaleDateString() : "—"}
-                                </td>
                                 <td className="px-3 py-2 text-center">
                                   <button
                                     onClick={() => {
